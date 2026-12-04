@@ -1,0 +1,263 @@
+{
+    "name":  "Framework AI - AI Call Assistant (Vapi + Google Sheets + Twilio)",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "vapi-call-ended",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "d979941c-7c72-43f6-805c-ca52939daab0",
+                      "name":  "Vapi - Call Ended Webhook",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -368,
+                                       592
+                                   ],
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "vapi-tool-call",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "bb8aaeac-2707-4646-a88e-1ca48838cfb0",
+                      "name":  "Vapi - Tool Call Webhook",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -368,
+                                       304
+                                   ],
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "string":  [
+                                                                           {
+                                                                               "value1":  "={{$json.body.message.toolCalls[0].function.name}}",
+                                                                               "value2":  "check_availability"
+                                                                           }
+                                                                       ]
+                                                        }
+                                     },
+                      "id":  "399e6fbe-7237-48b9-be06-eeec1f611af6",
+                      "name":  "Route Tool Call",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -144,
+                                       304
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "readRows",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "YOUR_SPREADSHEET_ID_HERE",
+                                                            "mode":  "id"
+                                                        }
+                                     },
+                      "id":  "a14d54b5-36dc-486f-8ad4-e0f153ecb7d5",
+                      "name":  "Google Sheets - Check Slots",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.5,
+                      "position":  [
+                                       96,
+                                       240
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "appendRow",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "YOUR_SPREADSHEET_ID_HERE",
+                                                            "mode":  "id"
+                                                        }
+                                     },
+                      "id":  "7b4e3329-b71b-4d9f-a3b0-74e7822c3ccf",
+                      "name":  "Google Sheets - Create Booking",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.5,
+                      "position":  [
+                                       96,
+                                       384
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+                                                         "responseCode":  200
+                                                     }
+                                     },
+                      "id":  "7f5365c7-59c6-42c5-aaa3-0c605068e257",
+                      "name":  "Respond - Availability",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1,
+                      "position":  [
+                                       368,
+                                       240
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+                                                         "responseCode":  200
+                                                     }
+                                     },
+                      "id":  "23e395f3-f960-4f39-bd88-765fbc02ecd1",
+                      "name":  "Respond - Confirm Booking",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1,
+                      "position":  [
+                                       368,
+                                       384
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "appendRow",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "YOUR_SPREADSHEET_ID_HERE",
+                                                            "mode":  "id"
+                                                        }
+                                     },
+                      "id":  "8f086a46-b232-4b76-8674-c3f680fba407",
+                      "name":  "Google Sheets - Log Call",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.5,
+                      "position":  [
+                                       -144,
+                                       592
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "message":  "=Hi {{$node[\"Vapi - Call Ended Webhook\"].json.body.message.analysis.structuredData.name || \u0027there\u0027}}, thank you for speaking with our AI assistant today! \n\nHere is your call summary: \n\"{{$node[\"Vapi - Call Ended Webhook\"].json.body.message.analysis.summary}}\"\n\nIf you booked an appointment, we look forward to seeing you. If you have any further questions, just reply to this message!",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "21bd2b03-8fbb-4d7f-a0a6-e6df4e85a2bf",
+                      "name":  "Twilio - WhatsApp Follow-up",
+                      "type":  "n8n-nodes-base.twilio",
+                      "typeVersion":  1,
+                      "position":  [
+                                       96,
+                                       592
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "fromEmail":  "alerts@example.com",
+                                         "toEmail":  "owner@example.com",
+                                         "subject":  "=New AI Call Log - {{$node[\"Vapi - Call Ended Webhook\"].json.body.message.customer.number}}",
+                                         "html":  "=\u003ch3\u003eCall Summary\u003c/h3\u003e\n\u003cp\u003e\u003cstrong\u003eCaller:\u003c/strong\u003e {{$node[\"Vapi - Call Ended Webhook\"].json.body.message.customer.number}}\u003c/p\u003e\n\u003cp\u003e\u003cstrong\u003eDuration:\u003c/strong\u003e {{$node[\"Vapi - Call Ended Webhook\"].json.body.message.duration}} seconds\u003c/p\u003e\n\u003cp\u003e\u003cstrong\u003eSummary:\u003c/strong\u003e {{$node[\"Vapi - Call Ended Webhook\"].json.body.message.analysis.summary}}\u003c/p\u003e\n\u003cbr/\u003e\n\u003ch3\u003eFull Transcript\u003c/h3\u003e\n\u003cblockquote style=\"background: #f9f9f9; padding: 10px; border-left: 5px solid #ccc;\"\u003e\n  {{$node[\"Vapi - Call Ended Webhook\"].json.body.message.transcript.replace(/\\n/g, \u0027\u003cbr/\u003e\u0027)}}\n\u003c/blockquote\u003e\n\u003cbr/\u003e\n\u003cp\u003e\u003ca href=\"{{$node[\"Vapi - Call Ended Webhook\"].json.body.message.recordingUrl}}\"\u003eListen to Recording\u003c/a\u003e\u003c/p\u003e"
+                                     },
+                      "id":  "0af6257b-fbbc-4802-b48d-c51b8f36f078",
+                      "name":  "SMTP - Notify Owner",
+                      "type":  "n8n-nodes-base.email",
+                      "typeVersion":  1,
+                      "position":  [
+                                       336,
+                                       592
+                                   ]
+                  }
+              ],
+    "connections":  {
+                        "Vapi - Tool Call Webhook":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Route Tool Call",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Route Tool Call":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Google Sheets - Check Slots",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ],
+                                                             [
+                                                                 {
+                                                                     "node":  "Google Sheets - Create Booking",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Google Sheets - Check Slots":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Respond - Availability",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Google Sheets - Create Booking":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Respond - Confirm Booking",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                        "Vapi - Call Ended Webhook":  {
+                                                          "main":  [
+                                                                       [
+                                                                           {
+                                                                               "node":  "Google Sheets - Log Call",
+                                                                               "type":  "main",
+                                                                               "index":  0
+                                                                           }
+                                                                       ]
+                                                                   ]
+                                                      },
+                        "Google Sheets - Log Call":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Twilio - WhatsApp Follow-up",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate",
+                     "availableInMCP":  false
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "triggerCount":  0,
+    "meta":  null
+}
