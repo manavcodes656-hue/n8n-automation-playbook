@@ -1,0 +1,60 @@
+AI MEETING ASSISTANT 
+
+
+get the chat id from telegram bot @yourtelegrambot
+
+System Prompt :-
+You are an AI meeting assistant.
+
+Analyze this{{ $json['meeting transcript'] }}
+
+Client Name
+Company Name
+Meeting Summary (3-5 sentences)
+Services Sold
+Initial Quoted Price
+Final Agreed Price
+Action Items
+Person Responsible for each Action Item
+Whether a follow-up meeting exists
+Follow-up Date
+Follow-up Time
+Priority
+
+Return the response as structured JSON only
+
+
+Structured Output Parser :-
+
+{
+  "summary": "...",
+
+  "action_items": [
+
+  ],
+
+  "meeting_date":"",
+
+  "meeting_time":"",
+
+  "follow_up_required":true,
+
+  "priority":"High"
+
+}
+
+Telegram message 
+
+`🤖 AI Meeting Assistant
+✅ Meeting Processed Successfully  
+👤 Client:
+🏢 Company:
+💰 Deal Closed:
+
+📦 Services:
+
+📅 Follow-up:
+  at🔥 Priority:
+
+✔ Google Calendar Updated 
+✔ Google Sheets Updated`
