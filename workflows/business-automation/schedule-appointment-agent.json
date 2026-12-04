@@ -1,0 +1,343 @@
+{
+    "name":  "Framework AI Schedule Appointment Agent",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "get_availability",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -1536,
+                                       224
+                                   ],
+                      "id":  "4cdb6043-570a-4d4b-a1aa-112f938150c6",
+                      "name":  "Webhook",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "text",
+                                         "responseBody":  "={\n  \"message\": \"Great news, {{ $(\u0027Merge\u0027).first().json.body.preferred_timeframe }} is available.\"\n}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -16,
+                                       304
+                                   ],
+                      "id":  "bbeb912a-f2cd-4565-925f-1bddcdc2997a",
+                      "name":  "Respond to Webhook"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "partner@example.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "partner@example.com"
+                                                      },
+                                         "timeMin":  "={{ $json.output.start_time }}",
+                                         "timeMax":  "={{ $json.output.end_time }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       -832,
+                                       416
+                                   ],
+                      "id":  "ca3b08e9-87b4-4f1e-b644-281f6243034a",
+                      "name":  "Google Calendar",
+                      "alwaysOutputData":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Get the requested time from Information Extractor\nconst requestedTime = $(\u0027Information Extractor\u0027).first().json.output.requested_time;\n\n// Get calendar events from previous node\nconst calendarEvents = $input.all();\n\n// Business hours configuration\nconst BUSINESS_START = 9; // 9 AM\nconst BUSINESS_END = 17;   // 5 PM\nconst APPOINTMENT_DURATION = 60; // 60 minutes\n\n// Function to convert time string to hour number\nfunction timeToHour(timeStr) {\n  if (timeStr.includes(\u0027T\u0027)) {\n    // ISO format: \"2025-07-14T15:00:00+01:00\"\n    return parseInt(timeStr.split(\u0027T\u0027)[1].split(\u0027:\u0027)[0]);\n  } else if (timeStr.includes(\u0027:\u0027)) {\n    // HH:MM format: \"15:00\"\n    return parseInt(timeStr.split(\u0027:\u0027)[0]);\n  }\n  return parseInt(timeStr);\n}\n\n// Function to format hour as time string\nfunction formatTime(hour) {\n  return hour.toString().padStart(2, \u00270\u0027) + \u0027:00\u0027;\n}\n\n// Extract busy hours from calendar events\nconst busyHours = [];\ncalendarEvents.forEach(event =\u003e {\n  if (event.json \u0026\u0026 event.json.start \u0026\u0026 event.json.start.dateTime) {\n    const startHour = timeToHour(event.json.start.dateTime);\n    busyHours.push(startHour);\n  }\n});\n\n// Create array of all business hours\nconst allBusinessHours = [];\nfor (let hour = BUSINESS_START; hour \u003c BUSINESS_END; hour++) {\n  allBusinessHours.push(hour);\n}\n\n// Calculate available hours (remove busy hours)\nconst availableHours = allBusinessHours.filter(hour =\u003e !busyHours.includes(hour));\n\n// Function to check if requested time is available\nfunction isRequestedTimeAvailable(requestedTime, availableHours) {\n  if (requestedTime === \u0027any\u0027) {\n    return availableHours.length \u003e 0;\n  }\n  \n  if (requestedTime === \u0027morning\u0027) {\n    // Morning: 9 AM - 12 PM\n    const morningHours = availableHours.filter(hour =\u003e hour \u003e= 9 \u0026\u0026 hour \u003c 12);\n    return morningHours.length \u003e 0;\n  }\n  \n  if (requestedTime === \u0027afternoon\u0027) {\n    // Afternoon: 12 PM - 5 PM\n    const afternoonHours = availableHours.filter(hour =\u003e hour \u003e= 12 \u0026\u0026 hour \u003c 17);\n    return afternoonHours.length \u003e 0;\n  }\n  \n  // Specific time (e.g., \"15:00\")\n  const requestedHour = timeToHour(requestedTime);\n  return availableHours.includes(requestedHour);\n}\n\n// Function to group consecutive hours into intervals\nfunction groupConsecutiveHours(hours) {\n  if (hours.length === 0) return [];\n  \n  const sorted = hours.sort((a, b) =\u003e a - b);\n  const groups = [];\n  let currentGroup = [sorted[0]];\n  \n  for (let i = 1; i \u003c sorted.length; i++) {\n    if (sorted[i] === sorted[i-1] + 1) {\n      currentGroup.push(sorted[i]);\n    } else {\n      groups.push(currentGroup);\n      currentGroup = [sorted[i]];\n    }\n  }\n  groups.push(currentGroup);\n  \n  return groups;\n}\n\n// Function to format available hours as readable text\nfunction formatAvailableSlots(availableHours) {\n  if (availableHours.length === 0) {\n    return \"no available slots\";\n  }\n  \n  const groups = groupConsecutiveHours(availableHours);\n  const formattedGroups = groups.map(group =\u003e {\n    if (group.length === 1) {\n      // Single hour\n      return `${formatTime(group[0])} AM`.replace(/(\\d{2}):00 AM/, (match, hour) =\u003e {\n        const h = parseInt(hour);\n        if (h === 12) return \"12:00 PM\";\n        if (h \u003e 12) return `${h-12}:00 PM`;\n        if (h === 0) return \"12:00 AM\";\n        return `${h}:00 AM`;\n      });\n    } else {\n      // Range of hours\n      const start = group[0];\n      const end = group[group.length - 1];\n      \n      const formatHour = (hour) =\u003e {\n        if (hour === 12) return \"12:00 PM\";\n        if (hour \u003e 12) return `${hour-12}:00 PM`;\n        if (hour === 0) return \"12:00 AM\";\n        return `${hour}:00 AM`;\n      };\n      \n      return `from ${formatHour(start)} to ${formatHour(end)}`;\n    }\n  });\n  \n  if (formattedGroups.length === 1) {\n    return formattedGroups[0];\n  } else if (formattedGroups.length === 2) {\n    return formattedGroups.join(\u0027 and \u0027);\n  } else {\n    const lastGroup = formattedGroups.pop();\n    return formattedGroups.join(\u0027, \u0027) + \u0027, and \u0027 + lastGroup;\n  }\n}\n\n// Function to get the target date from the requested time context\nfunction getTargetDate() {\n  // This should come from the Information Extractor output\n  const extractorOutput = $(\u0027Information Extractor\u0027).first().json.output;\n  if (extractorOutput.start_time) {\n    return extractorOutput.start_time.split(\u0027T\u0027)[0];\n  }\n  return \u0027the requested date\u0027;\n}\n\n// Function to create ISO datetime string\nfunction createISODateTime(requestedTime, baseDateTimeISO) {\n  const baseDate = baseDateTimeISO.split(\u0027T\u0027)[0]; // Extract date part\n  const timezone = baseDateTimeISO.substring(baseDateTimeISO.lastIndexOf(\u0027+\u0027)); // Extract timezone\n  return `${baseDate}T${requestedTime}:00${timezone}`;\n}\n\n// Function to add hours to ISO datetime string\nfunction addHoursToISODateTime(isoDateTime, hours) {\n  const [datePart, timePart] = isoDateTime.split(\u0027T\u0027);\n  const [timeOnly, timezone] = timePart.split(\u0027+\u0027);\n  const [hour, minute, second] = timeOnly.split(\u0027:\u0027);\n  \n  const newHour = parseInt(hour) + hours;\n  const formattedHour = newHour.toString().padStart(2, \u00270\u0027);\n  \n  return `${datePart}T${formattedHour}:${minute}:${second}+${timezone}`;\n}\n\n// Main logic\nconst isAvailable = isRequestedTimeAvailable(requestedTime, availableHours);\nconst targetDate = getTargetDate();\n\nlet response;\n\nif (isAvailable) {\n  // Get the base start_time for date and timezone\n  const baseStartTime = $(\u0027Information Extractor\u0027).first().json.output.start_time;\n  \n  // Create start time in ISO format\n  const startTime = createISODateTime(requestedTime, baseStartTime);\n  \n  // Create end time (1 hour later)\n  const endTime = addHoursToISODateTime(startTime, 1);\n  \n  response = {\n    available: true,\n    message: `Yes, ${requestedTime === \u0027any\u0027 ? \u0027appointments are\u0027 : requestedTime + \u0027 is\u0027} available.`,\n    start_time: startTime,\n    end_time: endTime\n  };\n} else {\n  const availableSlots = formatAvailableSlots(availableHours);\n  \n  // Format the date nicely (without year)\n  const formatDate = (dateStr) =\u003e {\n    const date = new Date(dateStr + \u0027T00:00:00\u0027);\n    const options = { weekday: \u0027long\u0027, month: \u0027long\u0027, day: \u0027numeric\u0027 };\n    return date.toLocaleDateString(\u0027en-US\u0027, options);\n  };\n  \n  const formattedDate = formatDate(targetDate);\n  \n  response = {\n    available: false,\n    message: `For ${formattedDate}, we have ${availableSlots} available.`\n  };\n}\n\n// Return the response\nreturn [response];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -528,
+                                       272
+                                   ],
+                      "id":  "e5e2ce2f-1206-4731-9c67-5de5b86b5287",
+                      "name":  "Code"
+                  },
+                  {
+                      "parameters":  {
+                                         "text":  "={{ $json.body.preferred_timeframe }}",
+                                         "schemaType":  "fromJson",
+                                         "jsonSchemaExample":  "{\n  \"start_time\": \"2025-07-14T09:00:00+01:00\",\n  \"end_time\": \"2025-07-14T17:00:00+01:00\", \n  \"requested_time\": \"15:00\"\n}",
+                                         "options":  {
+                                                         "systemPromptTemplate":  "=You are an expert date/time parser for a business appointment system.\n\n**Current date and time:** {{ $now }}\n**Today is:** {{ $now.format(\u0027dddd, MMMM Do, YYYY\u0027) }}\n**Current day of week:** {{ $now.format(\u0027dddd\u0027) }}\n**Business timezone:** {{ \"Asia/Kolkata (IST)\" }}\n\n\n\n\n**Business hours:** 9:00 AM - 5:00 PM, Monday through Friday\n\n## Your Task\nParse the customer\u0027s preferred timeframe and extract exactly three fields. You must output ONLY the field values, not JSON format.\n\n## Date Calculation Rules\n\n### Reference for calculations:\n- Current date from above context\n- Always use year 2025\n- Calculate the exact date (e.g., 2025-07-14, 2025-07-21, etc.)\n\n### Date parsing logic:\n- **\"tomorrow\"** = current date + 1 day\n- **\"today\"** = current date\n- **\"this [day]\"** = that day in the current week\n- **\"next week\"** = the week starting after the current week ends\n- **\"[day] next week\"** = that specific day in next week (the week AFTER current week)\n- **\"next [day]\"** = the next occurrence of that day (could be this week or next)\n- **\"[day]\"** (alone) = next occurrence of that day\n\n### Time parsing:\n- \"3pm\", \"3 pm\", \"three pm\", \"three p.m.\" → \"15:00\"\n- \"10am\", \"10 am\", \"ten am\" → \"10:00\"  \n- \"morning\" → \"morning\"\n- \"afternoon\" → \"afternoon\"\n- \"evening\" → \"evening\"\n- No time → \"any\"\n\n## Critical Validation Steps:\n1. **Calculate the EXACT date** (like 2025-07-14, not 2025-MM-DD)\n2. **Verify day of week matches** - if input says \"Monday\", your date must be a Monday\n3. **Use same date for both start_time and end_time**\n4. **Always use +01:00 timezone**\n\n## Output Format Requirements:\nYou must extract exactly these three fields:\n\n**start_time**: The target date at 09:00:00{{ \"Asia/Kolkata (IST)\" }}\n (format: YYYY-MM-DDTØ9:00:00){{ \"Asia/Kolkata (IST)\" }}\n\n**end_time**: The target date at 17:00:00{{ \"Asia/Kolkata (IST)\" }}\n (format: YYYY-MM-DDTØ17:00:00}{{ \"Asia/Kolkata (IST)\" }}\n  \n**requested_time**: The specific time in 24-hour format (HH:MM) or period (morning/afternoon/evening/any)\n\n## Example for \"Monday next week at three p.m.\":\nIf today is Sunday July 13, 2025:\n- \"Monday next week\" = Monday July 21, 2025 (the Monday in the week after current week)\n- \"three p.m.\" = \"15:00\"\n\nExpected output format for the three fields:\nstart_time: 2025-07-21T09:00:00{{ \"Asia/Kolkata (IST)\" }}\n\nend_time: 2025-07-21T17:00:00{{ \"Asia/Kolkata (IST)\" }}\n\nrequested_time: 15:00\n\n## CRITICAL REQUIREMENTS:\n- Calculate actual dates, not placeholders\n- Verify the calculated date is the correct day of the week\n- Use the same date for both start_time and end_time\n- Format times in 24-hour format (15:00 not 3pm)\n- Always use {{ \"Asia/Kolkata (IST)\" }}\n timezone ({{ \"Asia/Kolkata (IST)\" }}\n)\n- Always use year 2025\n\n## IMPORTANT: \n\"Monday next week\" means the Monday in the week that comes AFTER the current week, not the upcoming Monday in the current week.\n\nParse the input and extract the three required fields with actual calculated dates."
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.informationExtractor",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -1072,
+                                       16
+                                   ],
+                      "id":  "7f01fc23-1067-4a26-9e8e-20077cb152f7",
+                      "name":  "Information Extractor"
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "text",
+                                         "responseBody":  "={\n  \"message\": \"Unfortunatly that time is not available, however {{ $json.message }}\"\n}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -16,
+                                       480
+                                   ],
+                      "id":  "ac28fd21-bce8-4a69-9029-4d3d2ef2bd90",
+                      "name":  "Respond to Webhook2"
+                  },
+                  {
+                      "parameters":  {
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "partner@example.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "partner@example.com"
+                                                      },
+                                         "start":  "={{ $json.start_time }}",
+                                         "end":  "={{ $json.end_time }}",
+                                         "additionalFields":  {
+                                                                  "description":  "=Name:  {{ $(\u0027Webhook1\u0027).first().json.body.customer_name }}\nPhone Number: {{ $(\u0027Webhook1\u0027).first().json.body.customer_phone }}\nEmail: {{ $(\u0027Webhook1\u0027).first().json.body.customer_email }}\nDescription: {{ $(\u0027Webhook1\u0027).first().json.body.description }}\n",
+                                                                  "summary":  "={{ $(\u0027Webhook1\u0027).first().json.body.service_type }} for {{ $(\u0027Webhook1\u0027).first().json.body.customer_name }}"
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       -16,
+                                       144
+                                   ],
+                      "id":  "794e8f44-3891-4a0a-bfc0-c0b9fac3d0b4",
+                      "name":  "Google Calendar1"
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "expression",
+                                         "numberOutputs":  3,
+                                         "output":  "={{\n  $json.available === false ? 2 :\n  (function() {\n    try {\n      if ($json.available === true \u0026\u0026 $(\u0027Webhook1\u0027).first()?.json?.body?.service_type \u0026\u0026 $(\u0027Webhook1\u0027).first().json.body.service_type !== \"\") {\n        return 0;\n      }\n    } catch (e) {}\n    \n    try {\n      if ($json.available === true \u0026\u0026 $(\u0027Webhook\u0027).first()?.json?.body?.preferred_timeframe \u0026\u0026 $(\u0027Webhook\u0027).first().json.body.preferred_timeframe !== \"\") {\n        return 1;\n      }\n    } catch (e) {}\n    \n    return 2;\n  })()\n}}\n\n"
+                                     },
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       -304,
+                                       416
+                                   ],
+                      "id":  "bb359fdc-d908-48c7-9676-604960039b82",
+                      "name":  "Switch"
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "text",
+                                         "responseBody":  "={\n  \"message\": \"All set, you are booked for {{ $(\u0027Merge\u0027).first().json.body.preferred_timeframe }}.\"\n}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       208,
+                                       -64
+                                   ],
+                      "id":  "9e63b203-af15-4fee-8c6b-eb00c52475eb",
+                      "name":  "Respond to Webhook4"
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "book_appointment",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -1536,
+                                       416
+                                   ],
+                      "id":  "91f46542-32c8-465a-b1d6-4061050a56ab",
+                      "name":  "Webhook1",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       -1248,
+                                       320
+                                   ],
+                      "id":  "1de86732-ecc8-4f48-aecf-e1f3880e9bd6",
+                      "name":  "Merge"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -1040,
+                                       688
+                                   ],
+                      "id":  "492b4cd0-67f4-4285-8763-9f630c56c7b0",
+                      "name":  "Google Gemini Chat Model"
+                  }
+              ],
+    "connections":  {
+                        "Webhook":  {
+                                        "main":  [
+                                                     [
+                                                         {
+                                                             "node":  "Merge",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ]
+                                                 ]
+                                    },
+                        "Google Calendar":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Code",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Code":  {
+                                     "main":  [
+                                                  [
+                                                      {
+                                                          "node":  "Switch",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                                  ]
+                                              ]
+                                 },
+                        "Information Extractor":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Google Calendar",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Google Calendar1":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Respond to Webhook4",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Switch":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "Google Calendar1",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ],
+                                                    [
+                                                        {
+                                                            "node":  "Respond to Webhook",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ],
+                                                    [
+                                                        {
+                                                            "node":  "Respond to Webhook2",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Webhook1":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Merge",
+                                                              "type":  "main",
+                                                              "index":  1
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Merge":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Information Extractor",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Information Extractor",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate",
+                     "availableInMCP":  false
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "triggerCount":  0,
+    "meta":  null
+}
