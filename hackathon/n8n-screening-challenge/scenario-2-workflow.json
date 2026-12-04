@@ -1,0 +1,415 @@
+{
+    "name":  "ManavMistry_Scenario_2",
+    "nodes":  [
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -112,
+                                       -144
+                                   ],
+                      "id":  "0cf5725c-1071-4474-a6a8-9fb8a6fd4599",
+                      "name":  "When clicking ‘Execute workflow’"
+                  },
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "weeks",
+                                                                           "triggerAtDay":  [
+                                                                                                1
+                                                                                            ],
+                                                                           "triggerAtHour":  10
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       -112,
+                                       32
+                                   ],
+                      "id":  "8531449d-4d11-4889-a1e8-20f24d07c7c2",
+                      "name":  "Schedule Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1nurtftFmsc4NOXv-z1r4Ibqxlkd2HbfhEYv9xjDSBLs",
+                                                            "mode":  "list",
+                                                            "cachedResultName":  "Student-status",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/1nurtftFmsc4NOXv-z1r4Ibqxlkd2HbfhEYv9xjDSBLs/edit?usp=drivesdk"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "gid=0",
+                                                           "mode":  "list",
+                                                           "cachedResultName":  "Sheet1",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/1nurtftFmsc4NOXv-z1r4Ibqxlkd2HbfhEYv9xjDSBLs/edit#gid=0"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       176,
+                                       -32
+                                   ],
+                      "id":  "d27d7194-9003-44f7-838d-38b706a1f5c8",
+                      "name":  "Get row(s) in sheet",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "loose",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "bd5bcb0c-1fff-4f06-a2f6-1469968802f7",
+                                                                                   "leftValue":  "={{ $json.Status }}",
+                                                                                   "rightValue":  "=Absent",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "looseTypeValidation":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.filter",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       464,
+                                       -32
+                                   ],
+                      "id":  "e8ff6356-4d5c-4332-983e-7e217a6dc1ed",
+                      "name":  "Filter"
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldsToSummarize":  {
+                                                                   "values":  [
+                                                                                  {
+                                                                                      "aggregation":  "concatenate",
+                                                                                      "field":  "Date",
+                                                                                      "includeEmpty":  true
+                                                                                  },
+                                                                                  {
+                                                                                      "field":  "Date",
+                                                                                      "includeEmpty":  true
+                                                                                  }
+                                                                              ]
+                                                               },
+                                         "fieldsToSplitBy":  "Student,Mentor",
+                                         "options":  {
+                                                         "outputFormat":  "separateItems"
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.summarize",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       720,
+                                       -32
+                                   ],
+                      "id":  "b4f4e953-610f-4832-b14e-482caae453a8",
+                      "name":  "Summarize"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "loose",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "d80c3a52-29cd-413e-a207-52326dbf2715",
+                                                                                   "leftValue":  "={{ $json.count_Date }}",
+                                                                                   "rightValue":  3,
+                                                                                   "operator":  {
+                                                                                                    "type":  "number",
+                                                                                                    "operation":  "gte"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "looseTypeValidation":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.filter",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       912,
+                                       -32
+                                   ],
+                      "id":  "74e62d5f-7fe3-4a0d-830b-755355837d71",
+                      "name":  "Filter1"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Start the message with a brief greeting addressed to the mentor by name, using the Mentor field {{ $json.Mentor }}\nA student named {{ $json.Student }} has been marked absent on the following dates: {{ $json.concatenated_Date }}. Total absences: {{ $json.count_Date }}.\n\nLook at the dates and determine whether these absences are:\n- CONSECUTIVE (occurred on back-to-back school days, suggesting something specific happened recently), or\n- SCATTERED (spread out with gaps between them, suggesting an ongoing pattern rather than a single event)\n\nThen write a short, 2-3 sentence alert message addressed to the mentor. The message must:\n- State the pattern you identified (consecutive or scattered) and briefly justify why, referencing the actual dates\n- Suggest one concrete, appropriately-scaled next step for the mentor\n- Sound like it was written by a person, not a generic template\n\nDo not just state the absence count. The mentor already knows the number — your job is to explain what it means.",
+                                         "batching":  {
+
+                                                      }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "typeVersion":  1.9,
+                      "position":  [
+                                       1152,
+                                       -48
+                                   ],
+                      "id":  "63e102c3-bc72-4e52-b162-10034fd1af8e",
+                      "name":  "Basic LLM Chain"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "gpt-5-mini"
+                                                   },
+                                         "builtInTools":  {
+
+                                                          },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       1088,
+                                       128
+                                   ],
+                      "id":  "3627ffef-2481-4e88-9a88-a86ad81ee060",
+                      "name":  "OpenAI Chat Model",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "sendTo":  "owner@example.com",
+                                         "subject":  "=Attendance Alert: {{ $(\u0027Filter1\u0027).item.json.Student }}",
+                                         "message":  "={{ $json.text }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       1536,
+                                       -48
+                                   ],
+                      "id":  "0a114798-8cfa-4b14-898e-d37cf6937d61",
+                      "name":  "Send a message",
+                      "webhookId":  "",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## TRIGGER\nSchedule trigger :- triggers on every monday at 10:00 am \nmanual trigger :- for manually testing the workflow   ",
+                                         "height":  512,
+                                         "width":  464
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -352,
+                                       -288
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "965942c4-9a54-49ef-b606-5da93d711e47",
+                      "name":  "Sticky Note"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## INPUT\nReads weekly attendance log from Google Sheets\n(Student, Mentor, Date, Status per row), basically has the data of the students and their status(Present or absent )\n(it has the google sheet made by me having the raw sample data which was generated by me )",
+                                         "height":  512,
+                                         "color":  2
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       128,
+                                       -368
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "687d0cbb-bfc4-49d1-b610-304922076e30",
+                      "name":  "Sticky Note1"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  " RISK DETECTION\nFilter:- keep only \"Absent\" rows\nSummarize:- group by Student, count absences + list dates\nFilter:- keep only students with 3+ absences \n\nThis is the \"who gets flagged\" logic  no AI needed here,\njust data shaping. \nEdge case: if no student crosses the\nthreshold, this returns 0 items and the workflow ends\nquietly instead of sending an empty/broken alert",
+                                         "height":  528,
+                                         "width":  640,
+                                         "color":  3
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       400,
+                                       -288
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "bcac098b-1174-4568-b065-f9daa14d1404",
+                      "name":  "Sticky Note2"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  " AI COMPONENT\ngiven a student\u0027s absence dates, the LLM determines\nwhether the pattern is CONSECUTIVE (recent/acute issue)\nor SCATTERED (ongoing/recurring issue) and drafts a\nmentor-ready message explaining why  not just the count.\nThis is the reasoning step a simple threshold rule can\u0027t do",
+                                         "height":  512,
+                                         "width":  432,
+                                         "color":  4
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1056,
+                                       -272
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "4818119e-cd54-40f6-bf7e-e6c475c4aa01",
+                      "name":  "Sticky Note3"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "OUTPUT\nit provides output in the form of email it emails the listed email in the node and sends the result via mail ",
+                                         "height":  480,
+                                         "width":  288
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1504,
+                                       -256
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "4d901a7e-9d1c-4cda-9382-48f8fa84dbf2",
+                      "name":  "Sticky Note4"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "When clicking ‘Execute workflow’":  {
+                                                                 "main":  [
+                                                                              [
+                                                                                  {
+                                                                                      "node":  "Get row(s) in sheet",
+                                                                                      "type":  "main",
+                                                                                      "index":  0
+                                                                                  }
+                                                                              ]
+                                                                          ]
+                                                             },
+                        "Get row(s) in sheet":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Filter",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Filter":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "Summarize",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Summarize":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Filter1",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "Filter1":  {
+                                        "main":  [
+                                                     [
+                                                         {
+                                                             "node":  "Basic LLM Chain",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ]
+                                                 ]
+                                    },
+                        "OpenAI Chat Model":  {
+                                                  "ai_languageModel":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Basic LLM Chain",
+                                                                                   "type":  "ai_languageModel",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                              },
+                        "Basic LLM Chain":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Send a message",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "versionId":  "c47c9e31-8910-4c60-a891-ba21c0b9072e",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true,
+                 "instanceId":  ""
+             },
+    "nodeGroups":  [
+
+                   ],
+    "id":  "i3xQy2HDh9niMrpc",
+    "tags":  [
+
+             ]
+}
