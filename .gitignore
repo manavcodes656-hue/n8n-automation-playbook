@@ -1,0 +1,24 @@
+# n8n runtime data — never commit
+config
+database.sqlite
+database.sqlite-shm
+database.sqlite-wal
+*.log
+n8nEventLog*
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Node
+node_modules/
