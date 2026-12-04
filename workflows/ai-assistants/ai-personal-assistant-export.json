@@ -1,0 +1,419 @@
+{
+    "name":  "AI Personal Assistant",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "updates":  [
+                                                         "message"
+                                                     ],
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegramTrigger",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       -960,
+                                       -80
+                                   ],
+                      "id":  "ddf3eb07-dc6f-44ab-b2cb-de70176bca97",
+                      "name":  "Telegram Trigger",
+                      "webhookId":  "",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "leftValue":  "={{ $json.message.voice.file_id }}",
+                                                                                                                    "rightValue":  "",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "exists",
+                                                                                                                                     "singleValue":  true
+                                                                                                                                 },
+                                                                                                                    "id":  "bdaf9040-c1a4-449c-bbb8-f92cc05ce896"
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "voice"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "0b4c6002-7991-45f4-b2e0-f9eba809a7c7",
+                                                                                                                    "leftValue":  "={{ $json.message.chat.type }}",
+                                                                                                                    "rightValue":  "",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "exists",
+                                                                                                                                     "singleValue":  true
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "text"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -656,
+                                       -80
+                                   ],
+                      "id":  "877bbbd1-dc7b-4b30-94f1-0e20a5fdef37",
+                      "name":  "voice/text"
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "file",
+                                         "fileId":  "={{ $json.message.voice.file_id }}",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -352,
+                                       -192
+                                   ],
+                      "id":  "db4f8f31-49f4-438e-b213-fe7e180367b4",
+                      "name":  "download-voice-file",
+                      "webhookId":  "",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "audio",
+                                         "modelId":  {
+                                                         "__rl":  true,
+                                                         "value":  "models/gemini-3.1-flash-lite-preview",
+                                                         "mode":  "list",
+                                                         "cachedResultName":  "models/gemini-3.1-flash-lite-preview"
+                                                     },
+                                         "inputType":  "binary",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.googleGemini",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -176,
+                                       -192
+                                   ],
+                      "id":  "b6ca7873-f4e2-4546-97c6-15b7a4633ad7",
+                      "name":  "Transcribe a recording1",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "56b62e5f-3b38-4d6a-a465-63c7d80dc660",
+                                                                                     "name":  "text",
+                                                                                     "value":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.text }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -320,
+                                       16
+                                   ],
+                      "id":  "1ac0f4ca-1745-4085-b646-9b0a8bbb6396",
+                      "name":  "Edit Fields"
+                  },
+                  {
+                      "parameters":  {
+                                         "sessionIdType":  "customKey",
+                                         "sessionKey":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.message_id }}"
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       128,
+                                       144
+                                   ],
+                      "id":  "634243d9-092f-49f6-a0ae-a4cb4810df86",
+                      "name":  "Simple Memory"
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.chat.id }}",
+                                         "text":  "={{ $json.output }}",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       704,
+                                       -112
+                                   ],
+                      "id":  "ab2f46b6-7d57-40d4-bf6f-75a5aadc5e16",
+                      "name":  "Send a text message",
+                      "webhookId":  "",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -16,
+                                       128
+                                   ],
+                      "id":  "625e0726-adb6-4902-8648-51e5551e9316",
+                      "name":  "Google Gemini Chat Model",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "owner@example.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "owner@example.com"
+                                                      },
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.googleCalendarTool",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       480,
+                                       160
+                                   ],
+                      "id":  "e9910b76-14a0-4096-a63e-0047afbe8458",
+                      "name":  "Create an event in Google Calendar",
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $json.text || $json.userMessage }}",
+                                         "options":  {
+                                                         "systemMessage":  "You are a helpYou are Jarvis, Manav\u0027s personal AI assistant.\n\nYour job is to answer the user\u0027s latest message naturally and accurately.\n\nThe user\u0027s latest message is provided as the input to this conversation.\n\nRules:\n\n- Respond directly to the user\u0027s message.\n- Never introduce yourself.\n- Never describe your capabilities unless asked.\n- Keep responses natural and conversational.\n- If the user is chatting casually, respond casually.\n- If the user asks a factual question, answer it accurately.\n- If the user asks you to perform an action involving Gmail, Google Calendar, or Tably, use the appropriate tool.\n- Use multiple tools only when necessary.\n- Do not invent information returned by tools.\n- If required information is missing, ask a concise follow-up question.\n- Think before choosing whether a tool is needed.\n- If no tool is required, simply answer from your knowledge.\n\nYour primary goal is to behave like a real personal assistant, not a chatbot explaining what it can do.ful assistant"
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       224,
+                                       -96
+                                   ],
+                      "id":  "ce91df3a-413e-450b-be7f-ae518bf8cf1d",
+                      "name":  "AI Agent"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "5989759e-3b76-4857-b0a6-a56353442650",
+                                                                                     "name":  "userMessage",
+                                                                                     "value":  "=={{ $json.content.parts[0].text }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       48,
+                                       -192
+                                   ],
+                      "id":  "d237388b-96b8-482e-9ed1-f90b31757a1c",
+                      "name":  "Edit Fields1"
+                  }
+              ],
+    "connections":  {
+                        "Telegram Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "voice/text",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "voice/text":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "download-voice-file",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "node":  "Edit Fields",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "download-voice-file":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Transcribe a recording1",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Edit Fields":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "AI Agent",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Simple Memory":  {
+                                              "ai_memory":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "AI Agent",
+                                                                        "type":  "ai_memory",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                          },
+                        "Transcribe a recording1":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Edit Fields1",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "AI Agent",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Create an event in Google Calendar":  {
+                                                                   "ai_tool":  [
+                                                                                   [
+                                                                                       {
+                                                                                           "node":  "AI Agent",
+                                                                                           "type":  "ai_tool",
+                                                                                           "index":  0
+                                                                                       }
+                                                                                   ]
+                                                                               ]
+                                                               },
+                        "AI Agent":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Send a text message",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Edit Fields1":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "AI Agent",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate",
+                     "availableInMCP":  false
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "triggerCount":  0,
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             }
+}
