@@ -1,0 +1,1864 @@
+{
+    "name":  "N8N WORKSHOP",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "formTitle":  "AI MEETING ASSISTANT ",
+                                         "formDescription":  "drop your transcrip here ",
+                                         "formFields":  {
+                                                            "values":  [
+                                                                           {
+                                                                               "fieldLabel":  "Client name "
+                                                                           },
+                                                                           {
+                                                                               "fieldLabel":  "Company"
+                                                                           },
+                                                                           {
+                                                                               "fieldLabel":  "meeting transcript"
+                                                                           }
+                                                                       ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a4bdcbab-3d3f-4b3e-a288-bec0278ea99c",
+                      "name":  "On form submission",
+                      "type":  "n8n-nodes-base.formTrigger",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       -368,
+                                       5712
+                                   ],
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "gpt-5-mini"
+                                                   },
+                                         "builtInTools":  {
+
+                                                          },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "55a8ad7b-2bc6-4f5e-afb5-c4c844e347e0",
+                      "name":  "OpenAI Chat Model",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       -256,
+                                       5904
+                                   ],
+                      "credentials":  {
+
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "schemaType":  "manual",
+                                         "inputSchema":  "{\n  \"summary\": \"...\",\n\n  \"action_items\": [\n\n  ],\n\n  \"meeting_date\":\"\",\n\n  \"meeting_time\":\"\",\n\n  \"follow_up_required\":true,\n\n  \"priority\":\"High\"\n\n}"
+                                     },
+                      "id":  "5f00f982-b9c4-4e0d-a983-00159db60015",
+                      "name":  "Structured Output Parser",
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       0,
+                                       5888
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=You are an AI meeting assistant.\n\nAnalyze this{{ $json[\u0027meeting transcript\u0027] }}\n\nClient Name\nCompany Name\nMeeting Summary (3-5 sentences)\nServices Sold\nInitial Quoted Price\nFinal Agreed Price\nAction Items\nPerson Responsible for each Action Item\nWhether a follow-up meeting exists\nFollow-up Date\nFollow-up Time\nPriority\n\nReturn the response as structured JSON only. ",
+                                         "hasOutputParser":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       -176,
+                                       5712
+                                   ],
+                      "id":  "a6cd2845-db39-4b97-8b3c-d607fb211dd4",
+                      "name":  "AI Agent"
+                  },
+                  {
+                      "parameters":  {
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "owner@example.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "owner@example.com"
+                                                      },
+                                         "start":  "2026-07-18T15:00:00",
+                                         "end":  "2026-07-18T17:00:00",
+                                         "additionalFields":  {
+                                                                  "description":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Meeting Summary (3-5 sentences)\u0027] }}",
+                                                                  "summary":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Company Name\u0027] }}"
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       144,
+                                       5712
+                                   ],
+                      "id":  "0a42cb83-eff4-4c0f-9d12-c3472b804f76",
+                      "name":  "Create an event"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1vxExf6vFNEHSkkD7_CPmOW4GPZyXVQT1lOv-EAhzskg",
+                                                            "mode":  "list",
+                                                            "cachedResultName":  "AI MEETING ASSISTANT ",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/1vxExf6vFNEHSkkD7_CPmOW4GPZyXVQT1lOv-EAhzskg/edit?usp=drivesdk"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "gid=0",
+                                                           "mode":  "list",
+                                                           "cachedResultName":  "Sheet1",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/1vxExf6vFNEHSkkD7_CPmOW4GPZyXVQT1lOv-EAhzskg/edit#gid=0"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "defineBelow",
+                                                         "value":  {
+                                                                       "Meeting ID":  "={{ $json.id }}",
+                                                                       "Client Name":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Client Name\u0027] }}",
+                                                                       "Company":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Company Name\u0027] }}",
+                                                                       "Services Sold":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Services Sold\u0027] }}",
+                                                                       "Initial Quote":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Initial Quoted Price\u0027] }}",
+                                                                       "Final Deal":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Final Agreed Price\u0027] }}",
+                                                                       "Priority":  "={{ $(\u0027AI Agent\u0027).item.json.output.Priority }}",
+                                                                       "Deal Status":  "positive ",
+                                                                       "Meeting Summary":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Meeting Summary (3-5 sentences)\u0027] }}",
+                                                                       "Action Items":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Action Items\u0027] }}",
+                                                                       "Follow-up Date":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Follow-up Date\u0027] }}",
+                                                                       "Follow-up Time":  "={{ $(\u0027AI Agent\u0027).item.json.output[\u0027Follow-up Time\u0027] }}"
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Meeting ID",
+                                                                            "displayName":  "Meeting ID",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Client Name",
+                                                                            "displayName":  "Client Name",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Company",
+                                                                            "displayName":  "Company",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Services Sold",
+                                                                            "displayName":  "Services Sold",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Initial Quote",
+                                                                            "displayName":  "Initial Quote",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Final Deal",
+                                                                            "displayName":  "Final Deal",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Deal Status",
+                                                                            "displayName":  "Deal Status",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Priority",
+                                                                            "displayName":  "Priority",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Meeting Summary",
+                                                                            "displayName":  "Meeting Summary",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Action Items",
+                                                                            "displayName":  "Action Items",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Follow-up Required",
+                                                                            "displayName":  "Follow-up Required",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Follow-up Date",
+                                                                            "displayName":  "Follow-up Date",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Follow-up Time",
+                                                                            "displayName":  "Follow-up Time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       368,
+                                       5712
+                                   ],
+                      "id":  "21e4b2c9-9b09-4562-b142-01298580f8eb",
+                      "name":  "Append row in sheet"
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "7464336205",
+                                         "text":  "=`🤖 AI Meeting Assistan \n✅ Meeting Processed Successfully  \n👤 Client:{{ $json[\u0027Client Name\u0027] }}  \n🏢 Company:{{ $json.Company }}   \n💰 Deal Closed: {{ $(\u0027AI Agent\u0027).item.json.output[\u0027Final Agreed Price\u0027] }} \n\n📦 Services:{{ $(\u0027AI Agent\u0027).item.json.output[\u0027Services Sold\u0027] }}\n\n📅 Follow-up:{{ $(\u0027AI Agent\u0027).item.json.output[\u0027Follow-up Date\u0027] }}  at {{ $(\u0027AI Agent\u0027).item.json.output[\u0027Follow-up Time\u0027] }} \n🔥 Priority: {{ $(\u0027AI Agent\u0027).item.json.output.Priority\n}}\n✔ Google Calendar Updated \n✔ Google Sheets Updated`",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       544,
+                                       5712
+                                   ],
+                      "id":  "2d132716-19cb-48db-9990-88544169c348",
+                      "name":  "Send a text message",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "# 1) EXECUTION ESSENTIALS ",
+                                         "height":  80,
+                                         "width":  336
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -192,
+                                       -368
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "4b9c344c-b479-4ac1-8763-27b50a205cc9",
+                      "name":  "Sticky Note"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## Conversion \n\n1. Flow direction and order : left -\u003e right \n2. Sequential Execution : by default n8n executes nodes one after another \n\n3. Nodes run : nodes will run ONCE PER INPUT - 2 input -\u003e 2 runs \n\n4. Active  : IF you want anything external to run -\u003e activate the flow (by switching on the active button on the top right )",
+                                         "height":  656,
+                                         "width":  944
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -192,
+                                       -256
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "98661941-8073-48a7-be24-de4d947edc2c",
+                      "name":  "Sticky Note1"
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "raw",
+                                         "jsonOutput":  "{\n  \"leads\": [\n    {\n      \"id\": 1,\n      \"name\": \"Manav Mistry\",\n      \"email\": \"owner@example.com\",\n      \"phone\": \"123456789\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Aarav Patel\",\n      \"email\": \"customer.a@example.com\",\n      \"phone\": \"987654321\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Priya Sharma\",\n      \"email\": \"customer.c@example.com\",\n      \"phone\": \"456789123\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Rahul Verma\",\n      \"email\": \"customer.d@example.com\",\n      \"phone\": \"789123456\"\n    }\n  ]\n}\n",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -144,
+                                       48
+                                   ],
+                      "id":  "621fd80c-e214-4daa-8168-a7155f535750",
+                      "name":  "exampledata"
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldToSplitOut":  "leads",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       80,
+                                       48
+                                   ],
+                      "id":  "cde6ca8a-114d-4638-8010-f2a1a701aec2",
+                      "name":  "Split Out"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "8181fae2-aeb5-4633-b8ef-fff9154110f0",
+                                                                                   "leftValue":  "",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "equals",
+                                                                                                    "name":  "filter.operator.equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       288,
+                                       48
+                                   ],
+                      "id":  "5114b178-9431-4183-967a-ebc00c39329b",
+                      "name":  "If"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.noOp",
+                      "typeVersion":  1,
+                      "position":  [
+                                       512,
+                                       -32
+                                   ],
+                      "id":  "15983ad9-d52d-46f8-91e9-e52532610e51",
+                      "name":  "No Operation, do nothing"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.noOp",
+                      "typeVersion":  1,
+                      "position":  [
+                                       512,
+                                       128
+                                   ],
+                      "id":  "f5d3c966-45ea-449e-958a-da123b37633b",
+                      "name":  "No Operation, do nothing1"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "# 2) Essential  Nodes Categories ",
+                                         "height":  80,
+                                         "width":  336,
+                                         "color":  5
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -160,
+                                       528
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "91d1d835-0d78-4926-9405-f2c0c530629e",
+                      "name":  "Sticky Note2"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -96,
+                                       1264
+                                   ],
+                      "id":  "a1fe7fc0-cb32-406d-95a3-26ea2aba535f",
+                      "name":  "When clicking ‘Execute workflow’"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "#   CORE TRIGGERS\n\n1. Manual Trigger : tests and debugs your workflows during development \n\n2. On-time trigger : schedule workflow to run at a specific time \n\n3. On-App event trigger : Starts workflow from external events (airtale,telegram ,gmail,gsheet)\n\n4. On-form trigger : starts workflow once recieves a form input  \n\n5. On- chat recieved trigger - when a message is recieved in the form of input \n\n6. On-another workflow execution -   when an another workflow is executed this trigger revokes and performs the execution \n\n7. Error trigger - executes when an error occurs ",
+                                         "height":  768,
+                                         "width":  944,
+                                         "color":  5
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -160,
+                                       960
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "d2ba7a7d-5bfd-4ac4-b8d8-e50ecdc31461",
+                      "name":  "Sticky Note3"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "NODES -\u003e Nodes are the building blocks of workflows in n8n. They\u0027re an entry point for retrieving data, a function to process data, or an exit for sending data.",
+                                         "height":  176,
+                                         "color":  5
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -160,
+                                       704
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "f1b37303-075e-40a8-baf9-b6a219c10450",
+                      "name":  "Sticky Note4"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "TRIGGERS -\u003e A trigger node is a special node responsible for executing the workflow in response to certain conditions. All production workflows need at least one trigger to determine when the workflow should run.",
+                                         "height":  176,
+                                         "color":  5
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       160,
+                                       704
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "15b3009e-2e3f-4d44-997d-e7170ee705e2",
+                      "name":  "Sticky Note5"
+                  },
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       128,
+                                       1264
+                                   ],
+                      "id":  "8b4cff8a-36c9-4a86-8769-2e112844fa3d",
+                      "name":  "Schedule Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "formTitle":  "contact us ",
+                                         "formDescription":  "here ",
+                                         "formFields":  {
+                                                            "values":  [
+                                                                           {
+                                                                               "fieldLabel":  "name "
+                                                                           }
+                                                                       ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.formTrigger",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       368,
+                                       1264
+                                   ],
+                      "id":  "c71f3cbb-2596-4bc8-9bf0-f67c88472c10",
+                      "name":  "On form submission1",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "pollTimes":  {
+                                                           "item":  [
+                                                                        {
+                                                                            "mode":  "everyMinute"
+                                                                        }
+                                                                    ]
+                                                       },
+                                         "baseId":  {
+                                                        "__rl":  true,
+                                                        "mode":  "url",
+                                                        "value":  ""
+                                                    },
+                                         "tableId":  {
+                                                         "__rl":  true,
+                                                         "mode":  "url",
+                                                         "value":  ""
+                                                     },
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.airtableTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       592,
+                                       1264
+                                   ],
+                      "id":  "17db307b-8045-43fe-9525-62191da3a8bd",
+                      "name":  "On-app events"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "# 3)  UNIVERSAL DATA PROCESSING ",
+                                         "height":  80,
+                                         "width":  384,
+                                         "color":  2
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -160,
+                                       1968
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "4ca32f21-31f5-4ad6-95a8-1ee2634483f0",
+                      "name":  "Sticky Note6"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "1. Split : Flattern\u0027s the data structure \n\n2. Aggregate : Merges a data structure \n\n3. Edit Field : Effectively edit and modify data fields used when large set of data is coming \n\n4. if : Adds descision making logic to route information  , when we branch in 2 directions if the condition is true take this route else another route \n\n5. switch : just like if node but use it if we have to check multiple conditions \n\n6. Code : Custom manipulation for complex information which are not available in the n8n nodes ",
+                                         "height":  832,
+                                         "width":  896,
+                                         "color":  2
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -176,
+                                       2096
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "758a3dd2-186b-49e3-98bf-5625033d53c9",
+                      "name":  "Sticky Note7"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Loop over input items and add a new field called \u0027myNewField\u0027 to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -144,
+                                       2560
+                                   ],
+                      "id":  "b0648dc9-e6fd-4746-a8cd-6f3ce5893a5b",
+                      "name":  "Code in JavaScript"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "fecd5309-798e-41bb-bae2-4059640f4162",
+                                                                                   "leftValue":  "",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "equals",
+                                                                                                    "name":  "filter.operator.equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       512,
+                                       2368
+                                   ],
+                      "id":  "cfa60270-f4ea-4d87-a118-b08c0fbb4a1e",
+                      "name":  "If1"
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldToSplitOut":  "leads",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       48,
+                                       2368
+                                   ],
+                      "id":  "de86b595-71c5-4600-9131-9e665fd28aa2",
+                      "name":  "Split Out1"
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldsToAggregate":  {
+                                                                   "fieldToAggregate":  [
+                                                                                            {
+                                                                                                "fieldToAggregate":  "name"
+                                                                                            }
+                                                                                        ]
+                                                               },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.aggregate",
+                      "typeVersion":  1,
+                      "position":  [
+                                       288,
+                                       2368
+                                   ],
+                      "id":  "e152b02f-772c-46d5-afd6-c2a814c114f2",
+                      "name":  "Aggregate"
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "raw",
+                                         "jsonOutput":  "{\n  \"leads\": [\n    {\n      \"id\": 1,\n      \"name\": \"Manav Mistry\",\n      \"email\": \"owner@example.com\",\n      \"phone\": \"123456789\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Aarav Patel\",\n      \"email\": \"customer.a@example.com\",\n      \"phone\": \"987654321\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Netra Gajjar \",\n      \"email\": \"customer.b@example.com\",\n      \"phone\": \"456789123\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Rahul Verma\",\n      \"email\": \"customer.d@example.com\",\n      \"phone\": \"789123456\"\n    }\n  ]\n}\n",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -128,
+                                       2368
+                                   ],
+                      "id":  "09267fae-52d0-410a-a846-5f24a4f7c4f3",
+                      "name":  "data"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "#  4) CONNECTIVITY \u0026 API\n",
+                                         "height":  80,
+                                         "width":  304,
+                                         "color":  3
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -192,
+                                       3088
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "2c432dca-3894-4e28-9267-638952cc2b0e",
+                      "name":  "Sticky Note8"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  " ## -\u003e when there is no in built node for a specific app so then we need to connect to an api or connect to a webpage \n\n1. HTTP Request  : we use an http node to do so it allows us to connect to any external API or service \nGET , POST \u0026 Authentication \n\n2. API : The final part of http is authentication if we have to log in to access any service we need API keys \n\n3. Webhook Response  :  sends data back after processing ",
+                                         "height":  384,
+                                         "width":  880,
+                                         "color":  3
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -192,
+                                       3232
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "6a220e0b-f576-468d-9549-d5d8bef85b53",
+                      "name":  "Sticky Note9"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://dummyjson.com/test",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       -32,
+                                       3440
+                                   ],
+                      "id":  "124a46a1-2c0d-4a01-a5ad-6fa7b0139c46",
+                      "name":  "HTTP Request"
+                  },
+                  {
+                      "parameters":  {
+                                         "path":  "your-webhook-path",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       384,
+                                       3440
+                                   ],
+                      "id":  "607e5f61-a437-4dff-a04b-d9f9e0674042",
+                      "name":  "Webhook",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "# 5) STORAGE SOLUTIONS ",
+                                         "height":  80,
+                                         "width":  304,
+                                         "color":  7
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -208,
+                                       3792
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "776a02ce-3f64-4b4b-b6d7-bc2f54458587",
+                      "name":  "Sticky Note10"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "1. Google sheet : perfect for light weight data storage and reporting \n\n2. database nodes : connect to MySql , Airtable , notion etc ",
+                                         "height":  320,
+                                         "width":  944,
+                                         "color":  7
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -208,
+                                       3920
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "3d5ebca8-ea04-4068-bede-ffdb27a3ac61",
+                      "name":  "Sticky Note11"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "appendOrUpdate",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  ""
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  ""
+                                                       }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       -80,
+                                       4064
+                                   ],
+                      "id":  "5e2b5003-3bc7-49a9-bb64-f2595de4e090",
+                      "name":  "Append or update row in sheet"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "upsert",
+                                         "base":  {
+                                                      "__rl":  true,
+                                                      "mode":  "list",
+                                                      "value":  ""
+                                                  },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  ""
+                                                   },
+                                         "columns":  {
+                                                         "mappingMode":  "defineBelow",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.airtable",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       400,
+                                       4064
+                                   ],
+                      "id":  "ab94b3a9-daf3-410b-a70b-b867ba5102ac",
+                      "name":  "Create or update a record"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "#  6) AI INTEGRATION ",
+                                         "height":  80,
+                                         "width":  224,
+                                         "color":  4
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -208,
+                                       4448
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "a41267dd-ae45-4cc2-8158-30077ad3e5b8",
+                      "name":  "Sticky Note12"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "1. LLM CHAIN : bringing AI interface  into your workflow  , when judgement is required and the traditional logic fails , it needs an ai model and a structured  output parser \n\n\n2. AI AGENT :  AI agents are software programs that automatically perform task , when something MORE is required in the workflow we use AI agents ",
+                                         "height":  512,
+                                         "width":  944,
+                                         "color":  4
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -208,
+                                       4528
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "b2d2a7ec-0ead-4b93-bfe8-3afde9b6d91e",
+                      "name":  "Sticky Note13"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       416,
+                                       4704
+                                   ],
+                      "id":  "ada5ba75-4d12-4784-9f9e-d44a3de10126",
+                      "name":  "AI Agent1"
+                  },
+                  {
+                      "parameters":  {
+                                         "hasOutputParser":  true,
+                                         "batching":  {
+
+                                                      }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "typeVersion":  1.9,
+                      "position":  [
+                                       -144,
+                                       4720
+                                   ],
+                      "id":  "5b7ff4c9-82ed-4115-a887-55d2de87fd3a",
+                      "name":  "Basic LLM Chain"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "gpt-5-mini"
+                                                   },
+                                         "builtInTools":  {
+
+                                                          },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       -160,
+                                       4896
+                                   ],
+                      "id":  "22c2f557-4409-45bc-a0bd-96ccbcc65101",
+                      "name":  "OpenAI Chat Model1"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       32,
+                                       4896
+                                   ],
+                      "id":  "6fef740b-a5f8-4265-9fc3-f002bd7da0cc",
+                      "name":  "Structured Output Parser1"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       512,
+                                       4896
+                                   ],
+                      "id":  "dc01bef7-d27a-4be5-a41e-1a62507667df",
+                      "name":  "Simple Memory"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "gpt-5-mini"
+                                                   },
+                                         "builtInTools":  {
+
+                                                          },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       336,
+                                       4896
+                                   ],
+                      "id":  "47fab8ed-0a4b-4c0e-8128-83cf5f658e25",
+                      "name":  "OpenAI Chat Model2"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "# AI MEETING ASSISTANT / AGENT ",
+                                         "color":  "#F9F0F0"
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       256,
+                                       5440
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "0c817bf0-44ef-4cda-bacf-8d4c5c2d5411",
+                      "name":  "Sticky Note14"
+                  },
+                  {
+                      "parameters":  {
+                                         "path":  "your-webhook-path",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       576,
+                                       1408
+                                   ],
+                      "id":  "9a6a8bec-4692-4cb7-93e9-ffd02f6d8698",
+                      "name":  "Webhook trigger",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "pollTimes":  {
+                                                           "item":  [
+                                                                        {
+                                                                            "mode":  "everyMinute"
+                                                                        }
+                                                                    ]
+                                                       },
+                                         "filters":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.gmailTrigger",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       352,
+                                       1408
+                                   ],
+                      "id":  "de049e45-967a-4b4b-a9f0-f6e152db0824",
+                      "name":  "Gmail Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.chatTrigger",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       -112,
+                                       1424
+                                   ],
+                      "id":  "573b8413-0ac5-4220-b0d2-5ba7ed91a9ea",
+                      "name":  "When chat message received",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.executeWorkflowTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       112,
+                                       1408
+                                   ],
+                      "id":  "25a9d45e-66e5-497d-8865-b7c6f2cf996a",
+                      "name":  "When Executed by Another Workflow"
+                  },
+                  {
+                      "parameters":  {
+                                         "updates":  [
+                                                         "message"
+                                                     ],
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegramTrigger",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       368,
+                                       1584
+                                   ],
+                      "id":  "78806b00-701c-43a6-aa26-62defcadc782",
+                      "name":  "Telegram Trigger",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "dataTableId":  {
+                                                             "__rl":  true,
+                                                             "mode":  "list",
+                                                             "value":  ""
+                                                         }
+                                     },
+                      "type":  "n8n-nodes-base.evaluationTrigger",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       112,
+                                       1584
+                                   ],
+                      "id":  "408216bd-e037-4f95-b4ce-702b1e334117",
+                      "name":  "When fetching a dataset row"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.errorTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -112,
+                                       1584
+                                   ],
+                      "id":  "b02e7fca-90e2-40b1-94f1-15dc0ec52092",
+                      "name":  "Error Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "pollTimes":  {
+                                                           "item":  [
+                                                                        {
+                                                                            "mode":  "everyMinute"
+                                                                        }
+                                                                    ]
+                                                       },
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  ""
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  ""
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheetsTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       592,
+                                       1584
+                                   ],
+                      "id":  "faeaa70a-136b-4c1e-9397-0e713077aadf",
+                      "name":  "Google Sheets Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "addToDate",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.dateTime",
+                      "typeVersion":  2,
+                      "position":  [
+                                       48,
+                                       2560
+                                   ],
+                      "id":  "8157690c-7885-46e0-9274-fc2dfdf0957d",
+                      "name":  "Date \u0026 Time"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "48613383-764f-4a48-9241-93e4e0b485c5",
+                                                                                   "leftValue":  "",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "equals",
+                                                                                                    "name":  "filter.operator.equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.filter",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       288,
+                                       2560
+                                   ],
+                      "id":  "371d33fd-a4b7-409c-8639-21c8c93d98cf",
+                      "name":  "Filter"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       544,
+                                       2560
+                                   ],
+                      "id":  "b69b6ae8-04e6-4891-b94b-6c3ff634e305",
+                      "name":  "Merge"
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "expression"
+                                     },
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       208,
+                                       2720
+                                   ],
+                      "id":  "9957f0ee-f8ec-46e4-8c2b-841bf3d21015",
+                      "name":  "Switch"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## PERSONAL AI ASSISTANT\n\n",
+                                         "color":  "#F4ECEC"
+                                     },
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       240,
+                                       6128
+                                   ],
+                      "typeVersion":  1,
+                      "id":  "f0d11f20-f30a-4387-9f6c-d197158ad9a2",
+                      "name":  "Sticky Note15"
+                  },
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "leftValue":  "={{ $json.message.voice.file_id }}",
+                                                                                                                    "rightValue":  "",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "exists",
+                                                                                                                                     "singleValue":  true
+                                                                                                                                 },
+                                                                                                                    "id":  "bdaf9040-c1a4-449c-bbb8-f92cc05ce896"
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "voice"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "0b4c6002-7991-45f4-b2e0-f9eba809a7c7",
+                                                                                                                    "leftValue":  "={{ $json.message.chat.type }}",
+                                                                                                                    "rightValue":  "",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "exists",
+                                                                                                                                     "singleValue":  true
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "text"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -256,
+                                       6496
+                                   ],
+                      "id":  "ee32c11e-cd5d-413f-852e-77f9e803d2b1",
+                      "name":  "voice/text"
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "file",
+                                         "fileId":  "={{ $json.message.voice.file_id }}",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       48,
+                                       6384
+                                   ],
+                      "id":  "01c51ce5-8b95-48d3-93bf-4a8e22713071",
+                      "name":  "download-voice-file",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "audio",
+                                         "modelId":  {
+                                                         "__rl":  true,
+                                                         "value":  "models/gemini-3.1-flash-lite-preview",
+                                                         "mode":  "list",
+                                                         "cachedResultName":  "models/gemini-3.1-flash-lite-preview"
+                                                     },
+                                         "inputType":  "binary",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.googleGemini",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       224,
+                                       6384
+                                   ],
+                      "id":  "32189c6a-d398-4001-9c38-2aae6a341210",
+                      "name":  "Transcribe a recording1"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "56b62e5f-3b38-4d6a-a465-63c7d80dc660",
+                                                                                     "name":  "text",
+                                                                                     "value":  "={{ $(\u0027Telegram Trigger1\u0027).item.json.message.text }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       80,
+                                       6592
+                                   ],
+                      "id":  "7c532b5c-a7cd-438a-91a5-7f3f97e2ff00",
+                      "name":  "Edit Fields"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       384,
+                                       6704
+                                   ],
+                      "id":  "5ce1bbb2-5910-4325-bc48-403b5af495af",
+                      "name":  "Google Gemini Chat Model"
+                  },
+                  {
+                      "parameters":  {
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "owner@example.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "owner@example.com"
+                                                      },
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.googleCalendarTool",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       880,
+                                       6736
+                                   ],
+                      "id":  "1c2a7be7-bfb1-451f-b853-588acf9bb8ee",
+                      "name":  "Create an event in Google Calendar"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "5989759e-3b76-4857-b0a6-a56353442650",
+                                                                                     "name":  "userMessage",
+                                                                                     "value":  "=={{ $json.content.parts[0].text }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       448,
+                                       6384
+                                   ],
+                      "id":  "120e7efb-72b4-4ba2-87cd-8010a59a912a",
+                      "name":  "Edit Fields1"
+                  },
+                  {
+                      "parameters":  {
+                                         "updates":  [
+                                                         "message"
+                                                     ],
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegramTrigger",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       -560,
+                                       6496
+                                   ],
+                      "id":  "387fd552-d400-4c78-9cb4-c38c5fd8c956",
+                      "name":  "Telegram Trigger1",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "sessionIdType":  "customKey",
+                                         "sessionKey":  "={{ $(\u0027Telegram Trigger1\u0027).item.json.message.message_id }}"
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       528,
+                                       6720
+                                   ],
+                      "id":  "109cecd0-fbc5-411f-b9e9-48a88db0286a",
+                      "name":  "Simple Memory1"
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Telegram Trigger1\u0027).item.json.message.chat.id }}",
+                                         "text":  "={{ $json.output }}",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       1104,
+                                       6464
+                                   ],
+                      "id":  "93c9e938-5956-499d-a65d-49403711e3eb",
+                      "name":  "Send a text message1",
+                      "webhookId":  ""
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $json.text || $json.userMessage }}",
+                                         "options":  {
+                                                         "systemMessage":  "You are a helpYou are Jarvis, Manav\u0027s personal AI assistant.\n\nYour job is to answer the user\u0027s latest message naturally and accurately.\n\nThe user\u0027s latest message is provided as the input to this conversation.\n\nRules:\n\n- Respond directly to the user\u0027s message.\n- Never introduce yourself.\n- Never describe your capabilities unless asked.\n- Keep responses natural and conversational.\n- If the user is chatting casually, respond casually.\n- If the user asks a factual question, answer it accurately.\n- If the user asks you to perform an action involving Gmail, Google Calendar, or Tably, use the appropriate tool.\n- Use multiple tools only when necessary.\n- Do not invent information returned by tools.\n- If required information is missing, ask a concise follow-up question.\n- Think before choosing whether a tool is needed.\n- If no tool is required, simply answer from your knowledge.\n\nYour primary goal is to behave like a real personal assistant, not a chatbot explaining what it can do.ful assistant"
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       624,
+                                       6480
+                                   ],
+                      "id":  "723c7418-3aef-4d42-a824-b83943310dd0",
+                      "name":  "AI Agent2"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "On form submission":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "AI Agent",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "OpenAI Chat Model":  {
+                                                  "ai_languageModel":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "AI Agent",
+                                                                                   "type":  "ai_languageModel",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                              },
+                        "Structured Output Parser":  {
+                                                         "ai_outputParser":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "AI Agent",
+                                                                                         "type":  "ai_outputParser",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                     },
+                        "AI Agent":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Create an event",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Append row in sheet":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Send a text message",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Create an event":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Append row in sheet",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "exampledata":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Split Out",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Split Out":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "If",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "If":  {
+                                   "main":  [
+                                                [
+                                                    {
+                                                        "node":  "No Operation, do nothing",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                                ],
+                                                [
+                                                    {
+                                                        "node":  "No Operation, do nothing1",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                                ]
+                                            ]
+                               },
+                        "When clicking ‘Execute workflow’":  {
+                                                                 "main":  [
+                                                                              [
+
+                                                                              ]
+                                                                          ]
+                                                             },
+                        "Split Out1":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Aggregate",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "data":  {
+                                     "main":  [
+                                                  [
+                                                      {
+                                                          "node":  "Split Out1",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                                  ]
+                                              ]
+                                 },
+                        "OpenAI Chat Model1":  {
+                                                   "ai_languageModel":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Basic LLM Chain",
+                                                                                    "type":  "ai_languageModel",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                               },
+                        "Structured Output Parser1":  {
+                                                          "ai_outputParser":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Basic LLM Chain",
+                                                                                          "type":  "ai_outputParser",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                      },
+                        "Simple Memory":  {
+                                              "ai_memory":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "AI Agent1",
+                                                                        "type":  "ai_memory",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                          },
+                        "OpenAI Chat Model2":  {
+                                                   "ai_languageModel":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "AI Agent1",
+                                                                                    "type":  "ai_languageModel",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                               },
+                        "voice/text":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "download-voice-file",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "node":  "Edit Fields",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "download-voice-file":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Transcribe a recording1",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Transcribe a recording1":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Edit Fields1",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Edit Fields":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "AI Agent2",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "AI Agent2",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Create an event in Google Calendar":  {
+                                                                   "ai_tool":  [
+                                                                                   [
+                                                                                       {
+                                                                                           "node":  "AI Agent2",
+                                                                                           "type":  "ai_tool",
+                                                                                           "index":  0
+                                                                                       }
+                                                                                   ]
+                                                                               ]
+                                                               },
+                        "Edit Fields1":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "AI Agent2",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Telegram Trigger1":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "voice/text",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Simple Memory1":  {
+                                               "ai_memory":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "AI Agent2",
+                                                                         "type":  "ai_memory",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                           },
+                        "AI Agent2":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Send a text message1",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate",
+                     "availableInMCP":  false
+                 },
+    "versionId":  "4ea6b8a1-66f8-474f-b071-19069d48e72e",
+    "meta":  {
+                 "instanceId":  ""
+             },
+    "nodeGroups":  [
+
+                   ],
+    "id":  "cy7urQsUihNr1I5e",
+    "tags":  [
+
+             ]
+}
