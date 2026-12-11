@@ -1,6 +1,7 @@
 # n8n Automation Playbook
 
 A personal collection of n8n workflow exports, workshop materials, and hackathon submissions, organized for learning and reuse.
+Ive used this material to conduct an n8n automation event to teach people about n8n 
 
 > **Status:** Local repository only. Nothing here has been published. Workflows have **not** been re-tested after sanitization — treat every import as unverified until you run it yourself.
 
